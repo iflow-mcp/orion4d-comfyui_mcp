@@ -1,0 +1,2 @@
+[console_scripts]
+iflow-mcp-orion4d-comfyui-mcp = server:main

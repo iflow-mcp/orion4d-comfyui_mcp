@@ -174,10 +174,10 @@ manager = ConnectionManager()
 # ---------------------------------------------------------------------
 # Clients
 # ---------------------------------------------------------------------
-from comfyui_client import ComfyUIClient
+from iflow_mcp_orion4d_comfyui_mcp.comfyui_client import ComfyUIClient
 client = ComfyUIClient(base_url=COMFYUI_BASE_URL)
 
-from browser_controller import BrowserController
+from iflow_mcp_orion4d_comfyui_mcp.browser_controller import BrowserController
 browser = BrowserController(manager)
 
 # =====================================================================
@@ -1007,8 +1007,21 @@ async def debug_health(request: Request):
     return JSONResponse({"status": "success", "health": info})
 
 # ---------------------------------------------------------------------
-# Main
+
 # ---------------------------------------------------------------------
+# Main entry point for MCP server
+# ---------------------------------------------------------------------
+def main():
+    """Main entry point for MCP server"""
+    import sys
+    # Check if running in stdio mode (MCP protocol)
+    if "--transport" in sys.argv and "stdio" in sys.argv:
+        # Run in stdio mode
+        mcp.run()
+    else:
+        # Run in HTTP mode (default)
+        import uvicorn
+        uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info")
+
 if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info")
+    main()
